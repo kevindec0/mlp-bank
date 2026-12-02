@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+
+# Archivos temporales de Word (se crean mientras un documento está abierto)
+~$*
+# Configuración local de Claude Code / editores
+.claude/settings.local.json
+.vscode/

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Una red neuronal escrita desde cero aprende en vivo a evaluar el riesgo de crédito y lo convierte en una decisión de negocio" />
+    <meta name="theme-color" content="#070A12" />
+    <title>NeuroCrédito · ¿A quién le presta el banco?</title>
+  </head>
+  <body>
+    <canvas id="fondo" aria-hidden="true"></canvas>
+    <header class="barra">
+      <a class="marca" href="#inicio" aria-label="NeuroCrédito, volver al inicio">
+        <span class="marca-puntos" aria-hidden="true"><i></i><i></i><i></i></span> <span class="marca-texto">NeuroCrédito</span>
+      </a>
+      <nav class="menu" aria-label="Capítulos">
+        <a href="#reto" data-capitulo="reto">Reto</a>
+        <a href="#datos" data-capitulo="datos">Datos</a>
+        <a href="#red" data-capitulo="red">La red</a>
+        <a href="#cliente" data-capitulo="cliente">Un cliente</a>
+        <a href="#decision" data-capitulo="decision">Decisión</a>
+        <a href="#comparacion" data-capitulo="comparacion">Comparación</a>
+        <a href="#equidad" data-capitulo="equidad">Equidad</a>
+        <a href="#conclusiones" data-capitulo="conclusiones">Conclusiones</a>
+      </nav>
+      <button id="boton-proyector" class="boton boton-secundario boton-chico" aria-pressed="false"
+              title="Agranda todo para el proyector">A+</button>
+      <div class="barra-progreso" aria-hidden="true"><i id="progreso"></i></div>
+    </header>
+    <main id="app" tabindex="-1"></main>
+    <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

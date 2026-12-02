@@ -1,0 +1,165 @@
+/* =============================================================
+   Panel de decisión BI
+   ============================================================= */
+.dec { display: grid; gap: 1rem; }
+.dec .tarjeta { display: grid; gap: 0.65rem; align-content: start; }
+
+/* ---------- 1. Política ---------- */
+.dec-politica { grid-template-columns: minmax(0, 1fr) minmax(15rem, 19rem); gap: 1rem 1.5rem; }
+.dec-politica-grafica { display: grid; gap: 0.5rem; }
+.dec-controles { display: grid; gap: 0.8rem; align-content: start; }
+.dec-controles input[type='range'] { width: 100%; }
+.dec-controles .control { font-size: 0.85rem; }
+.dec-controles .control strong { font-size: 1rem; }
+.botones-umbral { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.botones-umbral .boton { flex: 1; justify-content: center; }
+.nota-umbral { font-size: 0.78rem; color: var(--c-tinta-tenue); line-height: 1.4; }
+.supuestos { display: grid; gap: 0.5rem; padding-top: 0.7rem; border-top: 1px solid var(--c-borde); }
+.supuestos .control-linea { justify-content: space-between; }
+.supuestos input[type='number'] {
+  font: inherit; width: 5rem; padding: 0.25rem 0.4rem; border: 1px solid var(--c-borde); border-radius: 8px; background: var(--c-superficie2); color: var(--c-tinta);
+}
+
+/* Gráfica de la política */
+.nombre-zona { font-size: 13px; font-weight: 700; }
+.nombre-zona.zona-aprobar { fill: var(--c-bueno-texto) !important; }
+.nombre-zona.zona-revision { fill: var(--c-tinta-secundaria) !important; }
+.nombre-zona.zona-rechazar { fill: var(--c-malo-texto) !important; }
+.separador-filas { stroke: var(--c-borde); stroke-dasharray: 3 3; }
+.manija { cursor: ew-resize; }
+.manija-zona { fill: transparent; }
+.manija-linea { stroke: var(--c-tinta); stroke-width: 2; }
+.manija-pastilla { fill: var(--c-tinta); }
+.manija-texto { font-size: 12.5px; font-weight: 700; fill: var(--c-fondo) !important; font-variant-numeric: tabular-nums; pointer-events: none; }
+.manija:hover .manija-pastilla, .manija.arrastrando .manija-pastilla { fill: #fff; }
+.punto-cliente { cursor: help; }
+
+/* ---------- Indicadores ---------- */
+.dec-indicadores { display: grid; gap: 0.75rem; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.indicador-bi {
+  display: grid; gap: 0.15rem; align-content: start;
+  padding: 0.7rem 0.9rem; border-radius: var(--radio);
+  background: var(--vidrio); border: 1px solid var(--borde-vidrio); border-top: 3px solid var(--c-borde);
+  box-shadow: var(--sombra);
+}
+.indicador-bi.ind-aprobar { border-top-color: var(--c-bueno); }
+.indicador-bi.ind-revision { border-top-color: var(--c-revision); }
+.indicador-bi.ind-rechazar { border-top-color: var(--c-malo); }
+.indicador-bi.ind-costo { border-top-color: var(--c-tinta); }
+.indicador-valor { font-family: var(--fuente-titulos); font-size: 1.85rem; font-weight: 700; line-height: 1.15; }
+.indicador-detalle { font-size: 0.78rem; color: var(--c-tinta-secundaria); line-height: 1.35; }
+.texto-alerta { color: var(--c-malo-texto); }
+
+/* ---------- Cuerpo ---------- */
+.dec-cuerpo { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.dec-equidad { grid-column: 1 / -1; }
+
+/* 2. Matriz */
+.matriz { width: 100%; border-collapse: separate; border-spacing: 6px; table-layout: fixed; }
+.matriz th { font-size: 0.85rem; font-weight: 650; text-align: center; padding: 0.2rem; }
+.matriz th.esquina { font-size: 0.72rem; color: var(--c-tinta-tenue); font-weight: 600; text-align: left; width: 22%; }
+.matriz thead .col-aprobar { color: var(--c-bueno-texto); }
+.matriz thead .col-revision { color: var(--c-tinta-secundaria); }
+.matriz thead .col-rechazar { color: var(--c-malo-texto); }
+.matriz tbody th { text-align: left; font-size: 0.95rem; }
+.celda-total { display: block; font-size: 0.72rem; font-weight: 500; color: var(--c-tinta-tenue); }
+.matriz td { padding: 0; }
+.celda {
+  width: 100%; display: grid; gap: 0.05rem; justify-items: center;
+  font: inherit; padding: 0.55rem 0.3rem; border-radius: 10px; cursor: pointer;
+  border: 2px solid transparent; color: var(--c-tinta);
+  transition: transform 0.08s ease, box-shadow 0.15s ease;
+}
+.celda:hover { transform: translateY(-1px); box-shadow: var(--sombra); }
+.celda:focus-visible { outline: 3px solid var(--c-positivo); outline-offset: 2px; }
+.celda[aria-pressed='true'] { border-color: var(--c-tinta); box-shadow: 0 0 0 2px var(--c-superficie) inset; }
+.celda-numero { font-size: 1.7rem; font-weight: 800; line-height: 1.1; }
+.celda-tipo { font-size: 0.75rem; font-weight: 650; text-transform: uppercase; letter-spacing: 0.04em; }
+.celda-costo { font-size: 0.75rem; color: var(--c-tinta-secundaria); }
+.celda-acierto { background: rgb(43 181 160 / 0.14); }
+.celda-acierto .celda-tipo { color: var(--c-bueno-texto); }
+.celda-grave { background: var(--c-malo); color: #fff; }
+.celda-grave .celda-costo { color: #FBE7EF; }
+.celda-grave .celda-tipo { color: #fff; }
+.celda-leve { background: rgb(194 51 122 / 0.16); }
+.celda-leve .celda-tipo { color: var(--c-malo-texto); }
+.celda-revision { background: var(--rayado); }
+.celda-revision .celda-tipo { color: var(--c-tinta-secundaria); }
+.desglose { font-size: 0.82rem; color: var(--c-tinta-secundaria); background: var(--relleno-suave); border-radius: 8px; padding: 0.45rem 0.65rem; }
+.desglose b { color: var(--c-tinta); }
+
+.lista-clientes:empty { display: none; }
+.lista-clientes { display: grid; gap: 0.4rem; }
+.lista-titulo { font-size: 0.82rem; color: var(--c-tinta-secundaria); }
+.lista-fichas { display: flex; flex-wrap: wrap; gap: 0.3rem; max-height: 8.5rem; overflow-y: auto; padding: 2px; }
+.ficha {
+  font: inherit; font-size: 0.78rem; padding: 0.15rem 0.5rem; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--c-borde); background: var(--c-superficie2); color: var(--c-tinta);
+}
+.ficha:hover { background: var(--c-tinta); color: var(--c-fondo); border-color: var(--c-tinta); }
+.ficha span { color: var(--c-tinta-tenue); }
+.ficha:hover span { color: #475569; }
+
+/* 3. Métricas */
+.metricas { display: grid; gap: 0.6rem; }
+.metrica { display: grid; gap: 0.25rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--linea-suave); font-size: 0.88rem; }
+.metrica:last-child { border-bottom: none; padding-bottom: 0; }
+.metrica-cabeza { display: flex; align-items: center; gap: 0.75rem; }
+.metrica-valor { font-family: var(--fuente-titulos); font-size: 1.6rem; font-weight: 700; min-width: 4.2rem; }
+.metrica-tecnico { font-size: 0.75rem; color: var(--c-tinta-tenue); }
+.formula { font-size: 0.75rem; color: var(--c-tinta-tenue); font-family: var(--fuente-mono); }
+.advertencia { display: block; margin-top: 0.15rem; color: var(--c-tinta-secundaria); font-size: 0.8rem; }
+
+/* 4 y 5. Costo y ROC */
+.punto-minimo circle { fill: var(--c-entrenamiento); stroke: var(--c-superficie); stroke-width: 2.5; }
+.punto-minimo text, .punto-operacion text { font-size: 12px; font-weight: 650; fill: var(--c-tinta) !important; }
+.punto-operacion circle { fill: var(--c-superficie); stroke: var(--c-tinta); stroke-width: 2.5; }
+.dec-roc { display: grid; gap: 0.75rem; }
+.dec-roc .grafica { max-width: 34rem; width: 100%; justify-self: center; }
+.halo { paint-order: stroke; stroke: var(--c-superficie); stroke-width: 4px; stroke-linejoin: round; }
+.tabla-comparacion { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.tabla-comparacion th {
+  font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--c-tinta-tenue);
+  text-align: right; padding: 0.25rem 0.35rem; border-bottom: 1px solid var(--c-borde);
+}
+.tabla-comparacion td { padding: 0.3rem 0.35rem; border-bottom: 1px solid var(--linea-suave); }
+.tabla-comparacion td.cifra { text-align: right; font-weight: 650; white-space: nowrap; }
+.veredicto { font-size: 0.85rem; margin-top: 0.6rem; padding: 0.5rem 0.65rem; border-radius: 8px; background: rgb(59 158 240 / 0.1); border: 1px solid rgb(59 158 240 / 0.32); }
+
+/* 6. Equidad */
+.opciones-equidad { display: flex; gap: 0.4rem; }
+.opciones-equidad .boton { font-size: 0.8rem; padding: 0.3rem 0.65rem; }
+#d-equidad { display: grid; gap: 1rem 2rem; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; }
+.equidad-filas { display: grid; gap: 0.8rem; }
+.equidad-fila { display: grid; gap: 0.25rem; grid-template-columns: 1fr 1fr; }
+.equidad-nombre, .barra-decisiones { grid-column: 1 / -1; }
+.equidad-dato { font-size: 0.82rem; color: var(--c-tinta-secundaria); }
+.barra-decisiones { display: flex; gap: 2px; height: 1.9rem; border-radius: 8px; overflow: hidden; }
+.seg {
+  display: flex; align-items: center; justify-content: center; font-style: normal;
+  font-size: 0.8rem; font-weight: 700; flex-shrink: 1; min-width: 0; overflow: hidden; transition: flex-basis 0.25s ease;
+}
+.seg-aprobar { background: var(--c-bueno); color: #04211C; }
+.seg-revision { background: var(--rayado); color: var(--c-tinta); }
+.seg-rechazar { background: var(--c-malo); color: #fff; }
+.equidad-lectura { display: grid; gap: 0.6rem; font-size: 0.88rem; }
+
+/* ---------- Pantallas medianas y modo proyector ---------- */
+@media (max-width: 1240px) {
+  .dec-cuerpo { grid-template-columns: 1fr; }
+}
+/* En el proyector la gráfica de la política ocupa todo el ancho y los controles pasan abajo, en fila */
+@media (max-width: 1700px) {
+  :root.proyector .dec-cuerpo { grid-template-columns: 1fr; }
+  :root.proyector .dec-politica { grid-template-columns: 1fr; }
+  :root.proyector .dec-controles { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); align-items: start; }
+  :root.proyector .supuestos { border-top: none; padding-top: 0; }
+}
+@media (max-width: 980px) {
+  .dec-politica { grid-template-columns: 1fr; }
+  .dec-indicadores { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #d-equidad { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .dec-indicadores { grid-template-columns: 1fr 1fr; }
+}
