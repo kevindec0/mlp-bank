@@ -8,7 +8,7 @@ import { metricas, auc, umbralMinimoCosto } from '../src/nn/metricas.js';
 import { cargarDatos } from './datos.js';
 
 const preentrenado = JSON.parse(readFileSync(new URL('../src/datos/modelo_preentrenado.json', import.meta.url), 'utf-8'));
-const { entrenamiento, prueba, lineaBase } = cargarDatos();
+const { entrenamiento, prueba } = cargarDatos();
 const pPrueba = prueba.ids.map((id) => preentrenado.probabilidades_prueba[id]);
 const pValidacion = entrenamiento.ids.map((id) => preentrenado.probabilidades_validacion_cruzada[id]);
 
@@ -29,8 +29,7 @@ test('ejemplo hecho a mano con zona de revisión', () => {
 });
 
 test('sin zona de revisión = métricas clásicas (que ya coinciden con scikit-learn)', () => {
-  const pRL = prueba.ids.map((id) => lineaBase.regresion_logistica.probabilidades_prueba[id]);
-  for (const p of [pPrueba, pRL]) {
+  for (const p of [pPrueba]) {
     for (const u of [0.1, 1 / 6, 0.22, 0.5]) {
       const e = evaluarPolitica(prueba.y, p, { aprobarHasta: u, rechazarDesde: u });
       const m = metricas(prueba.y, p, u);

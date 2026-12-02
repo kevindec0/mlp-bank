@@ -11,7 +11,6 @@
 import * as d3 from 'd3';
 import { datos, estado, redPreentrenada, decidir, alCambiarRed, escuchar } from '../estado.js';
 import { normalizarCliente, percentil } from '../nn/preprocesar.js';
-import { probabilidadRegresion } from '../nn/regresion.js';
 import { crearGraficaRed } from '../graficas/red.js';
 import { crearMedidor } from '../graficas/medidor.js';
 import { COLORES, fmt } from '../tema.js';
@@ -24,7 +23,6 @@ const PASOS_MONTO = 200; // posiciones del slider de monto (escala logarítmica)
 export function montarSimulador(contenedor) {
   const { variables } = datos;
   const claves = variables.map((v) => v.clave);
-  const regresion = datos.lineaBase.regresion_logistica;
   const preentrenado = datos.preentrenado;
 
   // Rango de los sliders numéricos: todos los clientes del dataset
@@ -94,10 +92,6 @@ export function montarSimulador(contenedor) {
           <div id="s-decision" class="decision"></div>
         </div>
         <div class="resultado-detalle">
-        <div class="comparacion">
-          <p class="etiqueta">Comparación</p>
-          <div id="s-comparacion"></div>
-        </div>
         <p id="s-realidad" class="realidad"></p>
         <p class="que-veo"><strong>¿Qué estoy viendo?</strong> La aguja marca la probabilidad de impago.
           <span id="s-zonas"></span>
@@ -143,22 +137,21 @@ export function montarSimulador(contenedor) {
     const r = red();
     ultimaPropagacion = r.propagar(x);
     const p = ultimaPropagacion.activaciones.at(-1)[0];
-    const pRegresion = probabilidadRegresion(x, regresion, claves);
 
     if (temporizadorResultado) temporizadorResultado.stop();
     if (animar) {
       grafRed.animar({ red: r, propagacion: ultimaPropagacion }, { msPorCapa: MS_POR_CAPA });
       // El resultado aparece cuando los pulsos llegan a la salida
       $('s-prob').classList.add('esperando');
-      temporizadorResultado = d3.timeout(() => mostrarResultado(p, pRegresion, true), MS_POR_CAPA * 2 + MS_POR_CAPA * 0.8);
+      temporizadorResultado = d3.timeout(() => mostrarResultado(p, true), MS_POR_CAPA * 2 + MS_POR_CAPA * 0.8);
     } else {
       grafRed.actualizar({ red: r, propagacion: ultimaPropagacion });
-      mostrarResultado(p, pRegresion, false);
+      mostrarResultado(p, false);
     }
     actualizarPistas();
   }
 
-  function mostrarResultado(p, pRegresion, animar) {
+  function mostrarResultado(p, animar) {
     medidor.actualizar(p, estado.umbrales, animar);
     $('s-prob').classList.remove('esperando');
     $('s-prob').textContent = fmt.pct(p);
@@ -166,18 +159,6 @@ export function montarSimulador(contenedor) {
     const decision = decidir(p);
     $('s-decision').className = `decision decision-${decision.clase}`;
     $('s-decision').innerHTML = `<span class="decision-icono" aria-hidden="true">${decision.icono}</span>${decision.texto}`;
-
-    const decisionRL = decidir(pRegresion);
-    const fila = (nombre, prob, dec, color) => `
-      <div class="comparacion-fila">
-        <span class="comparacion-nombre">${nombre}</span>
-        <span class="comparacion-barra"><i style="width:${(prob * 100).toFixed(1)}%;background:${color}"></i></span>
-        <span class="cifra">${fmt.pct0(prob)}</span>
-        <span class="comparacion-decision decision-${dec.clase}">${dec.icono} ${dec.texto}</span>
-      </div>`;
-    $('s-comparacion').innerHTML =
-      fila('Red neuronal', p, decision, COLORES.tinta) +
-      fila('Regresión logística', pRegresion, decisionRL, COLORES.tintaTenue);
 
     $('s-realidad').innerHTML = base && !modificado
       ? `Cliente real <b>#${base.id}</b> (${base.conjunto}). En la realidad:

@@ -15,7 +15,6 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import confusion_matrix, roc_auc_score
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -24,7 +23,6 @@ leer = lambda nombre: json.loads((DATOS / nombre).read_text(encoding="utf-8"))
 
 clientes = leer("clientes.json")
 prep = leer("preprocesamiento.json")
-base = leer("linea_base.json")
 pre = leer("modelo_preentrenado.json")
 crudo = pd.read_csv(RAIZ / "datos_crudos" / "german_credit.csv")
 
@@ -84,17 +82,7 @@ for i, v in enumerate(prep["variables"]):
 revisar("z exportado = z recalculado (error máximo)", 0, error_max, 1e-4)
 
 # ------------------------------------------------------------------
-# 2. Regresión logística (línea base)
-# ------------------------------------------------------------------
-rl = LogisticRegression(C=base["regresion_logistica"]["C"], max_iter=5000).fit(X_ent, y_ent)
-p_rl = rl.predict_proba(X_pru)[:, 1]
-p_rl_json = pru.id.map(lambda i: base["regresion_logistica"]["probabilidades_prueba"][str(i)]).to_numpy()
-revisar("Regresión: probabilidades re-entrenadas = las del JSON", 0, np.abs(p_rl - p_rl_json).max(), 1e-3)
-revisar("Regresión: AUC de prueba", 0.801, round(roc_auc_score(y_pru, p_rl_json), 3))
-revisar("Regresión: parámetros (8 coeficientes + intercepto)", 9, rl.coef_.size + rl.intercept_.size)
-
-# ------------------------------------------------------------------
-# 3. Red neuronal pre-entrenada: propagación hacia adelante con numpy
+# 2. Red neuronal pre-entrenada: propagación hacia adelante con numpy
 #    (independiente del motor JavaScript)
 # ------------------------------------------------------------------
 def red_numpy(X, capas):
@@ -123,7 +111,6 @@ revisar("Red: exactitud con umbral 50 %", 0.765, costo_umbral(y_pru, p_red, 0.5)
 revisar("Red: costo con umbral 50 %", 167, costo_umbral(y_pru, p_red, 0.5)[0])
 revisar("Red: costo con la regla 1/6", 108, costo_umbral(y_pru, p_red, 1 / 6)[0])
 revisar("Red: costo con su umbral de entrenamiento (17 %)", 113, costo_umbral(y_pru, p_red, 0.17)[0])
-revisar("Regresión: costo con su umbral de entrenamiento (22 %)", 107, costo_umbral(y_pru, p_rl_json, 0.22)[0])
 revisar("Aprobar a todos: costo", 300, costo_umbral(y_pru, p_red, 1.01)[0])
 revisar("Aprobar a todos: exactitud", 0.70, costo_umbral(y_pru, p_red, 1.01)[1])
 
@@ -133,7 +120,7 @@ revisar("Época 200: pérdida de entrenamiento", 0.43841, historia.perdida_entre
 revisar("Época 200: pérdida de prueba", 0.50478, historia.perdida_prueba[200])
 
 # ------------------------------------------------------------------
-# 4. Política con revisión manual (umbrales elegidos con entrenamiento)
+# 3. Política con revisión manual (umbrales elegidos con entrenamiento)
 # ------------------------------------------------------------------
 p_oof = ent.id.map(lambda i: pre["probabilidades_validacion_cruzada"][str(i)]).to_numpy()
 
@@ -172,8 +159,6 @@ revisar("Política por defecto: mora de aprobados (4 de 57)", round(4 / 57, 3), 
 revisar("Política por defecto: malos detenidos", 0.93, round(pol["malos_detenidos"], 2))
 revisar("Política por defecto: precisión de los rechazos", 0.51, round(pol["precision"], 2))
 revisar("Política por defecto: exactitud de decisiones automáticas", 0.66, round(pol["exactitud_auto"], 2))
-pol_rl = politica(y_pru, p_rl_json, a, r)
-revisar("Regresión con la misma política: costo", 74.8, pol_rl["costo"])
 a0, r0 = mejor(y_ent, p_oof, 0.0)
 revisar("Capacidad 0 %: umbral único", "17%/17%", f"{a0:.0%}/{r0:.0%}")
 revisar("Capacidad 30 %: costo en prueba", 61.8, politica(y_pru, p_red, *mejor(y_ent, p_oof, 0.3))["costo"])
@@ -182,7 +167,7 @@ sin_limite = politica(y_ent, p_oof, *mejor(y_ent, p_oof, 1.0))
 revisar("Sin límite de capacidad: % revisado en entrenamiento (todos)", 1.0, round(sin_limite["revision"] / len(y_ent), 2))
 
 # ------------------------------------------------------------------
-# 5. Auditoría de equidad por edad (umbrales por defecto)
+# 4. Auditoría de equidad por edad (umbrales por defecto)
 # ------------------------------------------------------------------
 def equidad(tabla, p):
     jov = (tabla.edad < 25).to_numpy()

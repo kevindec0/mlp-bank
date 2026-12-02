@@ -4,6 +4,23 @@ Registro cronológico de decisiones, cambios y resultados. Lo más reciente va a
 
 ---
 
+## 2026-12-02 · La página se centra en la red neuronal (sin regresión logística)
+
+- **Pedido del usuario:** la actividad pide la red neuronal; la comparación con la regresión logística mostraba
+  información no pedida que podía confundir al expositor. Se quita de la página y queda solo como pregunta preparada
+  en el guion y en los documentos Word.
+- **Página:** se elimina el capítulo "06 · Red vs. regresión" (curva ROC y tabla) y su enlace en el menú. Equidad pasa
+  a ser el **06** y Conclusiones el **07**. El simulador ya no muestra la fila "Regresión logística". La idea 4 de las
+  conclusiones ("Lo simple puede rendir igual") se cambia por **"Entrenar de más hace memorizar"** (24 épocas;
+  la pérdida de prueba empeora desde la época 31), que habla de la red. La métrica AUC del capítulo 05 se queda
+  (es de la red) y su fórmula ya no remite a la curva ROC.
+- **Código:** se borran `src/graficas/roc.js`, `src/nn/regresion.js`, sus estilos y la carga de `linea_base.json` en la
+  aplicación. El notebook de la Fase 1 sigue entrenando la regresión, y `linea_base.json` se conserva como referencia
+  de scikit-learn para una prueba de métricas.
+- **Pruebas:** 21 → **20** (se quita "la regresión logística en JS coincide con scikit-learn").
+  **Verificación en Python:** 62 → **57** cifras (se quitan las 5 de la regresión). Ambas pasan completas.
+- **Documentos:** guion, README, capturas y los dos Word se actualizan a 7 capítulos.
+
 ## 2026-12-02 · Publicación en GitHub y documentos de la exposición
 
 - **Pedido del usuario:** compartir el proyecto en internet, gratis y fácil, para que el equipo lo revise, lo pruebe
@@ -18,8 +35,9 @@ Registro cronológico de decisiones, cambios y resultados. Lo más reciente va a
   Codespaces y cómo subir cambios.
 - **Hecho (antes):** `documentos/` con dos Word para la exposición (detallado, 30 páginas con capturas; resumen,
   7 páginas). Las capturas salen de `scripts/capturas.mjs` (Edge sin ventana sobre `dist/NeuroCredito.html`).
-- **Pendiente del usuario:** crear la cuenta y el repositorio en GitHub, hacer `git push` y activar Pages
-  (Settings → Pages → Source: GitHub Actions).
+- **Publicado:** repositorio <https://github.com/kevindec0/mlp-bank>, página <https://kevindec0.github.io/mlp-bank/>.
+  Primera publicación verificada: carga sin errores en consola, 9 capítulos y cifras correctas.
+  (Un 404 al principio fue solo por abrirla antes de que terminara la primera publicación.)
 
 ## 2026-12-02 · Proyecto cerrado (versión 1.0.0)
 

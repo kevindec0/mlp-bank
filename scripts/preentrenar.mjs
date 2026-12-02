@@ -17,7 +17,7 @@ import { metricas, exactitud, umbralMinimoCosto, UMBRAL_TEORICO } from '../src/n
 import { cargarDatos } from '../tests/datos.js';
 
 const CONFIG = { tamanos: [8, 6, 4, 1], semilla: 42, tasa: 0.05, tamLote: 32, epocasMaximas: 200, l2: 0 };
-const { entrenamiento: ent, prueba: pru, lineaBase } = cargarDatos();
+const { entrenamiento: ent, prueba: pru } = cargarDatos();
 const opciones = { tasa: CONFIG.tasa, tamLote: CONFIG.tamLote, l2: CONFIG.l2 };
 
 // --- 1. Validación cruzada de 5 pliegues (solo entrenamiento) ---
@@ -120,8 +120,6 @@ const fila = (nombre, m) =>
 console.log(`\nÉpocas elegidas por validación cruzada: ${epocas} (de ${CONFIG.epocasMaximas})`);
 console.log(`\nRed neuronal JS (${modelo.numParametros} parámetros, ${epocas} épocas)`);
 for (const [k, m] of Object.entries(evaluacion)) console.log(fila(k, m));
-console.log('\nRegresión logística (scikit-learn)');
-for (const [k, m] of Object.entries(lineaBase.regresion_logistica.metricas_prueba)) console.log(fila(k, m));
 for (const e of [epocas, CONFIG.epocasMaximas]) {
   const h = historia[e];
   console.log(`\nÉpoca ${e}: pérdida entrenamiento ${h.perdida_entrenamiento} · validación ${h.perdida_validacion_cruzada} · prueba ${h.perdida_prueba}`);

@@ -189,7 +189,7 @@ body {
 .cuadritos-grandes { grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 4px; max-width: 34rem; }
 .cuadritos-grandes .cuadrito { width: auto; height: auto; aspect-ratio: 1; border-radius: 3px; }
 
-/* ---------- 08 · Conclusiones ---------- */
+/* ---------- 07 · Conclusiones ---------- */
 .cierre-costos { display: grid; gap: 1rem; }
 .barras-costo { display: grid; gap: 0.85rem; }
 .barra-costo {

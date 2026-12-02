@@ -82,7 +82,6 @@ const capturas = [
   ['11-decision', ir('#decision'), 2500],
   ['12-indicadores-matriz', ir('.dec-indicadores'), 1500],
   ['13-costo', ir('.dec-costo'), 1500],
-  ['14-comparacion', ir('#comparacion'), 2000],
   ['15-equidad', ir('#equidad'), 2000],
   ['16-conclusiones', ir('#conclusiones'), 2500],
   ['17-ideas', ir('.ideas'), 1200],

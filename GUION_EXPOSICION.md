@@ -12,7 +12,7 @@
 > - Las secciones **5 a 9** son de consulta: cifras verificadas, vacíos y cómo manejarlos, preguntas difíciles,
 >   glosario y lista para el día.
 >
-> Todas las cifras de este documento fueron recalculadas con `npm run verificar` (62 de 62 coinciden).
+> Todas las cifras de este documento fueron recalculadas con `npm run verificar` (57 de 57 coinciden).
 
 ---
 
@@ -33,25 +33,24 @@ eligiendo los umbrales que **le cuestan menos al banco**.
 **Resultado principal:** con la red y nuestra política, el costo de los errores en 200 clientes de prueba baja de
 **300** (aprobar a todos) a **76,6**. Entre los aprobados, la mora baja del 30 % al **7 %**.
 
-**Resultado honesto:** un modelo mucho más simple, la **regresión logística**, ordena a los clientes casi igual de
-bien (AUC 0,801 frente a 0,808). Con estos datos, más complejo no es mejor. Además, auditamos la política y
-encontramos una **señal de alerta de equidad con los jóvenes**.
+**La red aprende de verdad:** con pesos al azar ordena a los clientes con un AUC de 0,705; entrenada, con **0,808**.
+Además, auditamos la política y encontramos una **señal de alerta de equidad con los jóvenes**.
 
 ---
 
 ## 2. Reparto de la exposición
 
-La aplicación es **una sola página** que se lee de arriba abajo, como un reportaje. Tiene una portada y **8 capítulos
+La aplicación es **una sola página** que se lee de arriba abajo, como un reportaje. Tiene una portada y **7 capítulos
 numerados**; el menú de arriba marca el capítulo en el que va la página y permite saltar a cualquiera.
 
 | | **Kevin Erazo** | **Dayan Gómez** | **Sebastián Maigual** |
 |---|---|---|---|
 | **Parte** | 1 · El problema y los datos | 2 · La red neuronal aprende | 3 · La decisión de negocio y el cierre |
-| **Capítulos de la página** | Portada · 01 El reto · 02 Los datos | 03 La red aprende · 04 Un cliente | 05 Decisión · 06 Comparación · 07 Equidad · 08 Conclusiones |
-| **Menú superior** | (inicio) · Reto · Datos | La red · Un cliente | Decisión · Comparación · Equidad · Conclusiones |
+| **Capítulos de la página** | Portada · 01 El reto · 02 Los datos | 03 La red aprende · 04 Un cliente | 05 Decisión · 06 Equidad · 07 Conclusiones |
+| **Menú superior** | (inicio) · Reto · Datos | La red · Un cliente | Decisión · Equidad · Conclusiones |
 | **Fases del proyecto** | 0 Plan · 1 Datos · 6 Página y diseño | 2 Motor · 3 Laboratorio · 4 Simulador | 5 Panel de decisión · 7 Verificación |
 | **Tiempo** | ≈ 5 min | ≈ 6 min (incluye ~20 s de entrenamiento) | ≈ 5 min |
-| **Preguntas que responde** | costos, umbral 1/6, datos | sobreajuste, prueba, red desde cero | red vs. regresión, equidad, revisión |
+| **Preguntas que responde** | costos, umbral 1/6, datos | sobreajuste, prueba, red desde cero | equidad, revisión, capacidad |
 
 **Cambio de turno:** Kevin entrega cuando la página llega a **03 · La red aprende**; Dayan entrega cuando llega a
 **05 · Decisión**. El número grande de cada capítulo sirve de señal para todos.
@@ -194,17 +193,17 @@ rotando. Salió **24 épocas**. Elegir la época mirando la prueba habría sido 
 > **Importante:** el laboratorio entrena hasta 200 épocas **a propósito**, para que se vea el sobreajuste. Por eso el
 > panel de decisión usa, durante la exposición, la **red pre-entrenada de 24 épocas**.
 
-### 3.6 ¿Qué tan bien ordena? Curva ROC y AUC
+### 3.6 ¿Qué tan bien ordena? El AUC
 
 **AUC** = probabilidad de que, si tomo al azar un cliente que no pagó y uno que sí pagó, el modelo le dé más riesgo
 al que no pagó.
 
 - 0,5 = lanzar una moneda; 1,0 = perfecto.
-- La red pre-entrenada tiene **AUC 0,808** en prueba. La regresión logística, **0,801**.
+- La red pre-entrenada tiene **AUC 0,808** en prueba.
 - Curiosidad: con pesos al azar (época 0) el AUC ya es ~0,70. Las entradas vienen ordenadas por riesgo, así que
   hasta una red sin entrenar "acierta" en parte.
 
-**Exactitud** con umbral 50 %: red 76,5 %, regresión 78 %. Recuerda que aprobar a todos ya da 70 %.
+**Exactitud** con umbral 50 %: 76,5 %. Recuerda que aprobar a todos ya da 70 %.
 
 ### 3.7 De la probabilidad a la decisión: la política
 
@@ -244,21 +243,7 @@ decisión:                 APROBAR  │  REVISIÓN  │  RECHAZAR
 |---|---|---|---|---|
 | Costo en prueba | 113 | 99,2 | **76,6** | 61,8 |
 
-### 3.8 ¿Valió la pena la red neuronal?
-
-| | Red neuronal | Regresión logística |
-|---|---|---|
-| AUC en prueba | 0,808 | 0,801 |
-| Costo con la misma política (12 % / 25 %) | 76,6 | 74,8 |
-| Costo con su propio umbral de entrenamiento | 113 (umbral 17 %) | 107 (umbral 22 %) |
-| Parámetros | 87 | 9 |
-
-**Conclusión honesta:** prácticamente **empatan**. Con solo 200 clientes de prueba, diferencias así pueden ser azar.
-Con 8 variables y 1.000 clientes, la relación entre datos y riesgo es casi lineal, y un modelo simple basta. Para un
-banco recomendaríamos la regresión, que es más fácil de explicar. La red sirve aquí para **aprender y mostrar** cómo
-funciona el aprendizaje automático.
-
-### 3.9 Equidad: ¿la política trata igual a los jóvenes?
+### 3.8 Equidad: ¿la política trata igual a los jóvenes?
 
 La edad **no entra** a la red, pero puede colarse por otras variables: los jóvenes suelen tener menos ahorros y menos
 antigüedad en el empleo.
@@ -279,20 +264,20 @@ antigüedad en el empleo.
   mayores.
 - **Mensaje:** una decisión automática también es una decisión ética, y hay que auditarla siempre.
 
-### 3.10 Cómo verificamos que todo está bien
+### 3.9 Cómo verificamos que todo está bien
 
-- **21 pruebas automáticas** (`npm test`): la red aprende XOR, el gradiente coincide con el numérico, las métricas
+- **20 pruebas automáticas** (`npm test`): la red aprende XOR, el gradiente coincide con el numérico, las métricas
   coinciden con scikit-learn, la política se comporta como debe, etc.
-- **`npm run verificar`:** un script de Python que recalcula **62 cifras** de la exposición por otro camino (pandas,
-  numpy, scikit-learn), sin usar nuestro código JavaScript. Resultado: **62 de 62**. Al hacerlo encontramos un dato
+- **`npm run verificar`:** un script de Python que recalcula **57 cifras** de la exposición por otro camino (pandas,
+  numpy, scikit-learn), sin usar nuestro código JavaScript. Resultado: **57 de 57**. Al hacerlo encontramos un dato
   viejo en la documentación ("revisar al 92 %"; lo correcto es "revisar a todos") y lo corregimos.
 - **Cifras calculadas en vivo:** la página no tiene cifras escritas a mano; las de la portada, los capítulos y las
   conclusiones se calculan en el navegador con los datos y los modelos, y coinciden con las de Python.
 - **La app reproduce a Node:** el navegador entrena exactamente igual que el script de Node con la misma semilla.
 
-### 3.11 Herramientas
+### 3.10 Herramientas
 
-- **Python** (pandas, scikit-learn) en un notebook: limpieza, codificación y regresión logística.
+- **Python** (pandas, scikit-learn) en un notebook: limpieza, corrección de etiquetas y codificación.
 - **JavaScript** sin librerías de IA: la red neuronal.
 - **D3.js**: todas las gráficas.
 - **Vite**: la aplicación web. Los datos van dentro de la app, así que funciona sin internet.
@@ -405,31 +390,26 @@ palabras. No hay que leerlo literal. Cada bloque dice en qué parte de la págin
 > aprobar mal cuesta 5 veces más."
 > *(Opcional: clic en una celda y luego en un cliente: la página sube al capítulo 04 y lo muestra recorriendo la red.)*
 
-**06 · ¿Valió la pena la red neuronal?** (curva ROC y tabla)
-> "Comparamos con la regresión logística, un modelo de 9 parámetros. El AUC es 0,808 contra 0,801: prácticamente
-> empatan, y con la misma política la regresión incluso sale un poco más barata. Conclusión honesta: con estos datos,
-> más complejo no siempre es mejor."
-
-**07 · ¿Es justa la política?** (equidad por edad)
+**06 · ¿Es justa la política?** (equidad por edad)
 > "La edad no entra a la red, pero los menores de 25 años se aprueban automáticamente 0,67 veces lo que los mayores,
 > y la regla de los 4/5 pide al menos 0,8. Es una alerta. En parte se explica porque en estos datos los jóvenes
 > incumplieron más, pero hay que auditarlo: una decisión automática también es una decisión ética."
 
-**08 · De 300 a 76,6** (las barras de costo)
+**07 · De 300 a 76,6** (las barras de costo)
 > "Resumiendo en una gráfica: la misma red cuesta 167 con el umbral 'intuitivo' de 50 %, 108 con la regla del 1/6 y
 > 76,6 con nuestra política con revisión. La diferencia no la hace solo el modelo: la hace cómo se usa su
 > probabilidad."
 
-**08 · Cinco ideas para llevarse** y **pie de página** (cómo lo hicimos y cómo se verifica)
+**07 · Cinco ideas para llevarse** y **pie de página** (cómo lo hicimos y cómo se verifica)
 > "Cinco ideas para llevarse:
 > 1. La red aprende de verdad: lo vimos en vivo.
-> 2. La probabilidad no es la decisión: el umbral depende de los costos.
-> 3. La exactitud engaña; lo que importa es el costo.
-> 4. Lo simple puede rendir igual.
+> 2. Entrenar de más hace memorizar: por eso el modelo final usa 24 épocas.
+> 3. La probabilidad no es la decisión: el umbral depende de los costos.
+> 4. La exactitud engaña; lo que importa es el costo.
 > 5. Hay que auditar la equidad.
 >
-> Y todas las cifras que dijimos se verificaron dos veces: 21 pruebas automáticas de la red, y un script de Python que
-> llega a las mismas 62 cifras por otro camino, sin usar nuestro código. Muchas gracias. ¿Preguntas?"
+> Y todas las cifras que dijimos se verificaron dos veces: 20 pruebas automáticas de la red, y un script de Python que
+> llega a las mismas 57 cifras por otro camino, sin usar nuestro código. Muchas gracias. ¿Preguntas?"
 
 ---
 
@@ -443,17 +423,17 @@ palabras. No hay que leerlo literal. Cada bloque dice en qué parte de la págin
 | Parámetros de la red | 87 = 76 pesos + 11 sesgos | Portada, 03 |
 | Épocas del modelo final | 24 (validación cruzada) | 04, 05 (selector de modelo) |
 | Sobreajuste | la pérdida de prueba es mínima en la época 31 | 03 La red |
-| AUC red / regresión | 0,808 / 0,801 | 06 Comparación, 08 |
-| Exactitud con umbral 50 % red / regresión | 76,5 % / 78 % | — |
-| Costo: umbral 50 % / regla 1/6 / aprobar a todos | 167 / 108 / 300 | 05, 08 Conclusiones |
+| AUC con pesos al azar / red entrenada | 0,705 / 0,808 | 03, 05 (métricas), 07 |
+| Exactitud con umbral 50 % | 76,5 % | — |
+| Costo: umbral 50 % / regla 1/6 / aprobar a todos | 167 / 108 / 300 | 05, 07 Conclusiones |
 | Umbrales de la política | 12 % / 25 % (capacidad 20 %, revisión 0,2) | 05 Decisión |
 | Aprobados / revisión / rechazados | 57 / 48 / 95 | 05 Decisión |
-| Costo de la política (red / regresión) | 76,6 / 74,8 | 05, 06, 08 |
-| Mora de aprobados | 7 % (4 de 57) | 05, 08 |
+| Costo de la política | 76,6 | 05, 07 |
+| Mora de aprobados | 7 % (4 de 57) | 05, 07 |
 | Malos detenidos / precisión de rechazos / exactitud automática | 93 % / 51 % / 66 % | 05 Decisión |
-| Equidad (prueba): razón de aprobación jóvenes / mayores | 0,67 (39 jóvenes) | 07 Equidad, 08 |
+| Equidad (prueba): razón de aprobación jóvenes / mayores | 0,67 (39 jóvenes) | 06 Equidad, 07 |
 | Gradiente analítico vs. numérico | error relativo 5,6 × 10⁻⁸ | — |
-| Pruebas automáticas / cifras verificadas en Python | 21 / 62 | pie de página |
+| Pruebas automáticas / cifras verificadas en Python | 20 / 57 | pie de página |
 
 ---
 
@@ -461,8 +441,8 @@ palabras. No hay que leerlo literal. Cada bloque dice en qué parte de la págin
 
 | Posible problema | Qué hacer |
 |---|---|
-| **No sabemos aún cuánto dura la exposición.** | El reparto está pensado para ~16 min. **Si hay 10 min:** Kevin pasa rápido por "¿Cómo entra este dato a la red?", Dayan deja entrenar solo ~5 s y Sebastián salta la matriz y la tabla de comparación (deja la ROC). **Si hay 20 min o más:** usar los "opcionales" del guion (slider del monto, clic en una neurona, clic en una celda). |
-| **La red del laboratorio no llega a 200 épocas** si se baja rápido desde el capítulo 03. | No es grave: el entrenamiento sigue mientras se lee lo demás, y la curva igual muestra la tendencia. Los capítulos 04 a 08 usan la red pre-entrenada, así que no dependen de esto. |
+| **No sabemos aún cuánto dura la exposición.** | El reparto está pensado para ~16 min. **Si hay 10 min:** Kevin pasa rápido por "¿Cómo entra este dato a la red?", Dayan deja entrenar solo ~5 s y Sebastián salta la matriz y la curva de costo. **Si hay 20 min o más:** usar los "opcionales" del guion (slider del monto, clic en una neurona, clic en una celda). |
+| **La red del laboratorio no llega a 200 épocas** si se baja rápido desde el capítulo 03. | No es grave: el entrenamiento sigue mientras se lee lo demás, y la curva igual muestra la tendencia. Los capítulos 04 a 07 usan la red pre-entrenada, así que no dependen de esto. |
 | **Alguien elige "Laboratorio" en "Modelo que decide"** (capítulos 04 y 05) y las cifras cambian. | Es normal: esa opción usa la red que el público vio entrenar, y se actualiza mientras entrena. Volver a "Pre-entrenado" devuelve las cifras del guion. El guion del capítulo 04 no cita cifras exactas. |
 | **Alguien cambia los umbrales o la capacidad** en el panel y las cifras ya no son 76,6. | Recargar la página (F5) devuelve todo a los valores por defecto. Los indicadores del capítulo 05 se calculan en el momento, así que siempre dicen la verdad. |
 | **Falla el computador o el proyector.** | Plan B: llevar en una memoria USB el archivo **`dist/NeuroCredito.html`**. Se abre con doble clic en cualquier computador con Chrome, Edge o Firefox, sin instalar nada y sin internet, y tiene la página completa. Plan C: capturas de cada capítulo. |
@@ -470,7 +450,7 @@ palabras. No hay que leerlo literal. Cada bloque dice en qué parte de la págin
 | **La revisión en prueba (24 %) supera la capacidad (20 %).** | Decirlo si preguntan: los umbrales se eligen con el entrenamiento, donde sí cumple. En clientes nuevos puede variar un poco. |
 | **"El analista siempre acierta" es optimista.** | Reconocerlo: es una simplificación. En la realidad el costo de la revisión sería algo mayor. |
 | **La exactitud de la política (66 %) es menor que la de aprobar a todos (70 %).** | Es el punto de la exposición: no buscamos acertar más, sino equivocarnos más barato (76,6 vs. 300). |
-| **Pocos datos de prueba** (200 clientes, 39 jóvenes). | Decirlo: las diferencias pequeñas (como 0,808 vs. 0,801) pueden ser azar. |
+| **Pocos datos de prueba** (200 clientes, 39 jóvenes). | Decirlo: con pocos casos las cifras cambian bastante (por ejemplo, la razón de equidad pasa de 0,67 a 0,58 con los 1.000 clientes). |
 | **Datos de Alemania de los años 70.** | Es un dataset académico para aprender el método. Para Colombia hoy habría que repetir el proceso con datos propios. |
 | **Una gráfica no cabe entera en la pantalla** (por ejemplo la red del capítulo 03 con **A+** en 1280×800). | Deslizar un poco con la rueda: la página es continua. Si el proyector es pequeño, usar A+ solo en 1920×1080. |
 | **El presentador inalámbrico no avanza.** | Hacer clic una vez en una zona vacía de la página (para que tenga el foco) y probar de nuevo. Si no, usar la rueda del mouse o el menú de arriba. |
@@ -505,8 +485,11 @@ palabras. No hay que leerlo literal. Cada bloque dice en qué parte de la págin
 
 **Sebastián**
 
-- **Si la regresión empata, ¿para qué la red?** Resultado honesto: con estos datos un modelo simple basta. La red sirve
-  para aprender y mostrar. En un banco recomendaríamos la regresión.
+- **¿Compararon la red con otro modelo?** (no está en la página; solo si lo preguntan) Sí, en el notebook de datos
+  (Fase 1) entrenamos una **regresión logística**, el modelo clásico para estimar probabilidades. Ordena casi igual:
+  AUC 0,801 frente a 0,808 de la red, y con la misma política cuesta 74,8 frente a 76,6. Con 8 variables y 1.000
+  clientes la relación es casi lineal, así que un modelo simple basta; la actividad pedía la red, y la red sirve para
+  aprender y mostrar cómo funciona el aprendizaje automático.
 - **¿La política discrimina a los jóvenes?** Hay una señal de alerta (0,67 < 0,8), no una prueba de discriminación:
   los jóvenes de estos datos incumplieron más y son pocos casos. Lo correcto es auditar y revisar.
 - **¿Por qué el analista siempre acierta?** Es una simplificación declarada para comparar políticas.
@@ -528,7 +511,6 @@ palabras. No hay que leerlo literal. Cada bloque dice en qué parte de la págin
 | **Matriz de costos** | Cuánto cuesta cada combinación de decisión y realidad. |
 | **Pérdida** | Medida de qué tan equivocadas son las probabilidades (más baja = mejor). |
 | **Peso / sesgo** | Los números que la red ajusta al aprender. |
-| **Regresión logística** | Modelo clásico, más simple, que usamos como punto de comparación. |
 | **Retropropagación** | Método para calcular el gradiente capa por capa, de la salida hacia atrás. |
 | **Sobreajuste** | Memorizar los datos de entrenamiento en vez de aprender el patrón general. |
 | **Umbral** | Probabilidad a partir de la cual se cambia la decisión. |

@@ -74,20 +74,6 @@
   background: var(--rayado);
 }
 
-.comparacion { text-align: left; display: grid; gap: 0.35rem; padding-top: 0.4rem; border-top: 1px solid var(--c-borde); }
-.comparacion-fila {
-  display: grid; align-items: center; gap: 0.2rem 0.5rem; font-size: 0.82rem;
-  grid-template-columns: 1fr auto; grid-template-areas: 'nombre valor' 'barra decision';
-}
-.comparacion-nombre { grid-area: nombre; font-weight: 600; }
-.comparacion-fila .cifra { grid-area: valor; font-weight: 700; }
-.comparacion-barra { grid-area: barra; height: 0.5rem; background: var(--relleno-suave); border-radius: 4px; overflow: hidden; }
-.comparacion-barra i { display: block; height: 100%; border-radius: 4px; }
-.comparacion-decision { grid-area: decision; font-size: 0.75rem; font-weight: 650; white-space: nowrap; }
-.comparacion-decision.decision-aprobar { color: var(--c-bueno-texto); }
-.comparacion-decision.decision-rechazar { color: var(--c-malo-texto); }
-.comparacion-decision.decision-revision { color: var(--c-tinta-secundaria); }
-
 .realidad { font-size: 0.82rem; text-align: left; color: var(--c-tinta-secundaria); background: var(--relleno-suave); border-radius: 8px; padding: 0.5rem 0.65rem; }
 .texto-bueno { color: var(--c-bueno-texto); }
 .texto-malo { color: var(--c-malo-texto); }

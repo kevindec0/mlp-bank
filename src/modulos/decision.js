@@ -7,17 +7,16 @@
 // Reglas de honestidad:
 //   · Los umbrales "de menor costo" se eligen con los 800 clientes de
 //     ENTRENAMIENTO (validación cruzada para la red pre-entrenada).
-//   · Todo lo que se muestra (indicadores, matriz, métricas, ROC) se
+//   · Todo lo que se muestra (indicadores, matriz, métricas, equidad) se
 //     mide con los 200 clientes de PRUEBA, que la red nunca vio.
 // =============================================================
 import { datos, estado, redPreentrenada, probabilidadesParaElegir, DECISIONES, alCambiarRed, avisar } from '../estado.js';
 import { cabeceraCapitulo } from '../capitulo.js';
-import { evaluarPolitica, mejorPolitica, curvaCosto, curvaRoc, claseDecision } from '../nn/decision.js';
+import { evaluarPolitica, mejorPolitica, curvaCosto, claseDecision } from '../nn/decision.js';
 import { auc, umbralMinimoCosto, UMBRAL_TEORICO, COSTOS } from '../nn/metricas.js';
 import { crearGraficaPolitica } from '../graficas/politica.js';
 import { crearMatriz } from '../graficas/matriz.js';
 import { crearGraficaCosto } from '../graficas/costo.js';
-import { crearGraficaRoc } from '../graficas/roc.js';
 import { COLORES, fmt } from '../tema.js';
 
 const CAPACIDADES = [0, 0.1, 0.2, 0.3];
@@ -26,9 +25,6 @@ const num = (v, decimales = 1) => fmt.dec2(+v.toFixed(decimales)).replace(/,00$/
 
 export function montarDecision(contenedor) {
   const { entrenamiento: ent, prueba: pru } = datos;
-  const rl = datos.lineaBase.regresion_logistica;
-  const pRegresion = pru.clientes.map((c) => rl.probabilidades_prueba[c.id]);
-  const nParametrosRegresion = Object.keys(rl.coeficientes).length + 1;
   const malosPrueba = pru.y.filter((v) => v === 1).length;
   const costoAprobarTodos = COSTOS.maloAprobado * malosPrueba;
 
@@ -127,36 +123,9 @@ export function montarDecision(contenedor) {
     </div>
   </section>
 
-  <section class="dec capitulo" id="comparacion" data-formacion="riesgo">
-    ${cabeceraCapitulo({
-      numero: '06', nombre: 'Red vs. regresión',
-      titulo: '¿Valió la pena la <em>red neuronal</em>?',
-      entrada: `Comparamos la red con la <b>regresión logística</b>, un modelo clásico de 9 parámetros, con los mismos datos
-        y la misma política. La respuesta honesta importa más que ganar.`,
-    })}
-    <div class="dec-cuerpo">
-      <article class="tarjeta dec-comparar">
-        <div class="panel-titulo">
-          <h2>Curva ROC y cifras lado a lado</h2>
-          <div class="leyenda">
-            <span><i class="muestra-linea" style="border-color:${COLORES.tinta}"></i>red neuronal</span>
-            <span><i class="muestra-linea discontinua" style="border-color:${COLORES.tintaTenue}"></i>regresión logística</span>
-          </div>
-        </div>
-        <div class="dec-roc">
-          <div class="grafica" id="d-grafica-roc"></div>
-          <div id="d-comparacion"></div>
-        </div>
-        <p class="que-veo"><strong>¿Qué estoy viendo?</strong> La <b>curva ROC</b>: cuántos malos pagadores detecta cada
-          modelo (eje vertical) a cambio de cuántos buenos rechaza (eje horizontal), para todos los umbrales posibles.
-          El <b>AUC</b> es el área bajo la curva: 0,5 = azar, 1 = perfecto. El punto marca tu umbral de rechazo.</p>
-      </article>
-    </div>
-  </section>
-
   <section class="dec capitulo" id="equidad" data-formacion="riesgo">
     ${cabeceraCapitulo({
-      numero: '07', nombre: 'Equidad',
+      numero: '06', nombre: 'Equidad',
       titulo: '¿Es <em>justa</em> la política?',
       entrada: `La edad no entra a la red, pero puede colarse por otras variables: los jóvenes suelen tener menos ahorros y
         menos antigüedad en el empleo. Una decisión automática también es una decisión ética, así que la auditamos.`,
@@ -192,10 +161,6 @@ export function montarDecision(contenedor) {
     { clave: 'entrenamiento', nombre: 'Entrenamiento', color: COLORES.entrenamiento },
     { clave: 'prueba', nombre: 'Prueba', color: COLORES.prueba, discontinua: true },
   ]);
-  const grafRoc = crearGraficaRoc($('d-grafica-roc'), [
-    { clave: 'red', nombre: 'Red neuronal', color: COLORES.tinta },
-    { clave: 'regresion', nombre: 'Regresión logística', color: COLORES.tintaTenue, discontinua: true },
-  ]);
 
   // ---------- Modelo ----------
   function prepararModelo() {
@@ -208,10 +173,7 @@ export function montarDecision(contenedor) {
       pTodos: datos.clientes.map((c) => r.predecir(c.x)),
       umbralUnico: umbralMinimoCosto(ent.y, pElegir).umbral,
       curvas: { entrenamiento: curvaCosto(ent.y, pElegir), prueba: curvaCosto(pru.y, pPrueba) },
-      roc: {
-        red: { puntos: curvaRoc(pru.y, pPrueba), auc: auc(pru.y, pPrueba) },
-        regresion: { puntos: curvaRoc(pru.y, pRegresion), auc: auc(pru.y, pRegresion) },
-      },
+      auc: auc(pru.y, pPrueba),
     };
     if (estado.modoUmbrales === 'optimo') aplicarOptimo();
   }
@@ -258,7 +220,6 @@ export function montarDecision(contenedor) {
     mostrarLista();
     mostrarMetricas(ev);
     mostrarCosto(ev);
-    mostrarComparacion(ev);
     mostrarEquidad();
     avisar('umbrales', estado.umbrales); // el simulador usa los mismos umbrales
   }
@@ -343,10 +304,10 @@ export function montarDecision(contenedor) {
         formula: '(buenos aprobados + malos rechazados) ÷ decisiones automáticas',
       },
       {
-        nombre: 'AUC', tecnico: 'no depende de los umbrales', valor: fmt.dec2(modelo.roc.red.auc),
+        nombre: 'AUC', tecnico: 'no depende de los umbrales', valor: fmt.dec2(modelo.auc),
         texto: `Si tomo al azar un cliente que no pagó y uno que sí, la red le da más riesgo al que no pagó
-          el <b>${fmt.pct0(modelo.roc.red.auc)}</b> de las veces. 50 % sería azar.`,
-        formula: 'área bajo la curva ROC (tarjeta 5)',
+          el <b>${fmt.pct0(modelo.auc)}</b> de las veces. 50 % sería azar.`,
+        formula: 'pares (no pagó, pagó) en que el no pagó recibe más riesgo ÷ total de pares',
       },
     ];
     $('d-metricas').innerHTML = filas.map((f) => `
@@ -371,43 +332,6 @@ export function montarDecision(contenedor) {
         { eje: 'y', valor: (100 * costoAprobarTodos) / ev.n, etiqueta: 'aprobar a todos' },
         { eje: 'y', valor: (100 * ev.costo.total) / ev.n, etiqueta: `tu política (con revisión): ${num((100 * ev.costo.total) / ev.n)}` },
       ],
-    });
-  }
-
-  function mostrarComparacion(ev) {
-    const { umbrales, politica } = estado;
-    const evRL = evaluarPolitica(pru.y, pRegresion, umbrales, { costoRevision: politica.costoRevision });
-    const propio = (p, u) => evaluarPolitica(pru.y, p, { aprobarHasta: u, rechazarDesde: u }).costo.total;
-    const umbralRL = rl.umbral_minimo_costo_entrenamiento;
-    const filas = [
-      ['AUC (ordena a los clientes)', fmt.dec3(modelo.roc.red.auc), fmt.dec3(modelo.roc.regresion.auc)],
-      ['Costo con tu política', num(ev.costo.total), num(evRL.costo.total)],
-      ['Aprobados con tu política', fmt.pct0(ev.pctAprobados), fmt.pct0(evRL.pctAprobados)],
-      ['Costo con su propio umbral de entrenamiento',
-        `${num(propio(modelo.pPrueba, modelo.umbralUnico))} <span class="nota-umbral">(${fmt.pct0(modelo.umbralUnico)})</span>`,
-        `${num(propio(pRegresion, umbralRL))} <span class="nota-umbral">(${fmt.pct0(umbralRL)})</span>`],
-      ['Parámetros', red().numParametros, nParametrosRegresion],
-    ];
-    const diferencia = modelo.roc.red.auc - modelo.roc.regresion.auc;
-    const veredicto = Math.abs(diferencia) < 0.03
-      ? `<b>Prácticamente empatan.</b> Con solo 200 clientes de prueba, una diferencia de AUC de ${fmt.dec3(Math.abs(diferencia))}
-         puede ser azar. La regresión logística es más simple y más fácil de explicar: <b>más complejo no siempre es mejor</b>.`
-      : diferencia > 0
-        ? `<b>La red ordena mejor</b> que la regresión (AUC ${fmt.dec3(diferencia)} más alto).`
-        : `<b>La regresión ordena mejor</b> que la red (AUC ${fmt.dec3(-diferencia)} más alto). Prueba a entrenar de nuevo en el laboratorio.`;
-    $('d-comparacion').innerHTML = `
-      <table class="tabla-comparacion">
-        <thead><tr><th></th><th>Red neuronal</th><th>Regresión logística</th></tr></thead>
-        <tbody>${filas.map(([n, a, b]) => `<tr><td>${n}</td><td class="cifra">${a}</td><td class="cifra">${b}</td></tr>`).join('')}</tbody>
-      </table>
-      <p class="veredicto">${veredicto}</p>`;
-
-    // Punto de operación: el umbral de rechazo actual sobre la curva ROC de la red
-    const buenos = ev.n - malosPrueba;
-    grafRoc.actualizar(modelo.roc, {
-      fpr: ev.matriz.rechazar.buenos / buenos,
-      tpr: ev.matriz.rechazar.malos / malosPrueba,
-      texto: `rechazar ≥ ${fmt.pct0(umbrales.rechazarDesde)}`,
     });
   }
 

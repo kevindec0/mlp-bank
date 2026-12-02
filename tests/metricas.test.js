@@ -18,7 +18,8 @@ test('umbral teórico = 1/6', () => {
   assert.ok(Math.abs(UMBRAL_TEORICO - 1 / 6) < 1e-12);
 });
 
-test('coincide con scikit-learn en las probabilidades de la regresión logística', () => {
+// Referencia: probabilidades y métricas que el notebook calculó con scikit-learn (línea base de la Fase 1).
+test('las métricas en JS coinciden con las de scikit-learn', () => {
   const { prueba, lineaBase } = cargarDatos();
   const rl = lineaBase.regresion_logistica;
   const p = prueba.ids.map((id) => rl.probabilidades_prueba[id]);

@@ -137,7 +137,7 @@ export function montarDatos(contenedor) {
         <ul>
           <li><b>Sexo y estado civil, trabajador extranjero:</b> por ética. Un banco no debe decidir por eso.</li>
           <li><b>Edad:</b> no entra a la red. Se usa solo para <b>auditar</b> si la política trata distinto a los jóvenes
-            (capítulo 07).</li>
+            (capítulo 06).</li>
           <li><b>Propósito del crédito:</b> 10 categorías; complica el dibujo y aporta poco.</li>
           <li><b>Vivienda, bienes y cuota:</b> con las etiquetas corregidas su relación con el riesgo es contraria a la intuición.</li>
         </ul>

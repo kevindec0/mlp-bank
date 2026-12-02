@@ -8,7 +8,6 @@
 // =============================================================
 import clientes from './datos/clientes.json';
 import preprocesamiento from './datos/preprocesamiento.json';
-import lineaBase from './datos/linea_base.json';
 import preentrenado from './datos/modelo_preentrenado.json';
 import { RedNeuronal } from './nn/mlp.js';
 import { POLITICA_INICIAL, mejorPolitica, claseDecision } from './nn/decision.js';
@@ -21,7 +20,6 @@ function separar(conjunto) {
 export const datos = {
   clientes,
   preprocesamiento,
-  lineaBase,
   preentrenado,
   variables: preprocesamiento.variables,
   entrenamiento: separar('entrenamiento'),

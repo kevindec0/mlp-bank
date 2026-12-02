@@ -1,5 +1,5 @@
 // =============================================================
-// Capítulo 08 · Conclusiones, y pie de página
+// Capítulo 07 · Conclusiones, y pie de página
 // -------------------------------------------------------------
 // · Cuánto cuesta cada forma de decidir (barras, con la red
 //   pre-entrenada y los 200 clientes de prueba).
@@ -15,16 +15,19 @@ import { fmt } from '../tema.js';
 import { cabeceraCapitulo } from '../capitulo.js';
 
 const num = (v) => fmt.dec2(v).replace(/,?0+$/, '');
-const pct = (v) => fmt.pct0(v).replace('%', ' %');
+const pct = (v) => fmt.pct0(v).replace('%', ' %'); // espacio duro: el % no se separa del número
 
 export function montarCierre(contenedor) {
   const pru = datos.prueba;
   const pRed = pru.X.map((x) => redPreentrenada.predecir(x));
-  const pRL = pru.clientes.map((c) => datos.lineaBase.regresion_logistica.probabilidades_prueba[c.id]);
   const redAlAzar = new RedNeuronal(CONFIG_INICIAL.tamanos, CONFIG_INICIAL.semilla);
   const aucAzar = auc(pru.y, pru.X.map((x) => redAlAzar.predecir(x)));
   const aucRed = auc(pru.y, pRed);
-  const aucRL = auc(pru.y, pRL);
+
+  // Sobreajuste: la época con menor pérdida de prueba en el entrenamiento largo (200 épocas)
+  const historia = datos.preentrenado.historia;
+  const epocaMinima = historia.reduce((m, h) => (h.perdida_prueba < m.perdida_prueba ? h : m)).epoca;
+  const epocas = datos.preentrenado.epocas_elegidas_validacion_cruzada;
 
   // La política por defecto, igual que el capítulo 05
   const umbrales = mejorPolitica(datos.entrenamiento.y, probabilidadesParaElegir(redPreentrenada), POLITICA_INICIAL);
@@ -49,12 +52,12 @@ export function montarCierre(contenedor) {
   const ideas = [
     { cifra: `${fmt.dec2(aucAzar)} → ${fmt.dec2(aucRed)}`, titulo: 'La red aprende de verdad',
       texto: 'Con pesos al azar ya ordena algo (las entradas vienen ordenadas por riesgo); al entrenar, el AUC sube. Lo vimos en vivo, época por época.' },
+    { cifra: `${epocas} épocas`, titulo: 'Entrenar de más hace memorizar',
+      texto: `Desde la época ${epocaMinima} la pérdida de prueba empeora: la red memoriza a los 800 clientes (sobreajuste). Por eso el modelo final entrena ${epocas} épocas, elegidas con validación cruzada sin mirar la prueba.` },
     { cifra: pct(UMBRAL_TEORICO), titulo: 'La probabilidad no es la decisión',
-      texto: 'Como aprobar mal cuesta 5 veces más, conviene rechazar desde 1/6 de riesgo, no desde 50 %. El umbral sale de los costos del negocio.' },
+      texto: 'Como aprobar mal cuesta 5 veces más, conviene rechazar desde 1/6 de riesgo, no desde 50 %. El umbral sale de los costos del negocio.' },
     { cifra: `${todos} → ${num(ev.costo.total)}`, titulo: 'La exactitud engaña; importa el costo',
-      texto: `Aprobar a todos "acierta" el 70 %. La política acierta menos en sus decisiones automáticas (${pct(ev.exactitudAutomatica)}), pero cuesta ${pct(1 - ev.costo.total / todos)} menos.` },
-    { cifra: `${fmt.dec3(aucRed)} vs ${fmt.dec3(aucRL)}`, titulo: 'Lo simple puede rendir igual',
-      texto: 'La regresión logística, con 9 parámetros, ordena a los clientes casi igual que la red con 87. Más complejo no siempre es mejor.' },
+      texto: `Aprobar a todos "acierta" el 70 %. La política acierta menos en sus decisiones automáticas (${pct(ev.exactitudAutomatica)}), pero cuesta ${pct(1 - ev.costo.total / todos)} menos.` },
     { cifra: fmt.dec2(razon), titulo: 'Hay que auditar la equidad',
       texto: `Los menores de 25 años se aprueban ${fmt.dec2(razon)} veces lo que los mayores; la regla de los 4/5 pide al menos 0,8. Es una alerta que un banco debe revisar.` },
   ];
@@ -64,7 +67,7 @@ export function montarCierre(contenedor) {
   contenedor.innerHTML = `
   <section class="capitulo" id="conclusiones" data-formacion="final">
     ${cabeceraCapitulo({
-      numero: '08', nombre: 'Conclusiones',
+      numero: '07', nombre: 'Conclusiones',
       titulo: `De <em>${todos}</em> a <em>${num(ev.costo.total)}</em>: cinco ideas para llevarse`,
       entrada: `Con la red pre-entrenada y los 200 clientes de prueba, cada forma de decidir le cuesta distinto al banco.
         La diferencia no la hace solo el modelo: la hace <b>cómo se usa</b> su probabilidad.`,
@@ -102,7 +105,7 @@ export function montarCierre(contenedor) {
       <section>
         <h3>Cómo lo hicimos</h3>
         <ol class="pie-pasos">
-          <li><b>Datos y línea base</b> en Python (pandas, scikit-learn): limpieza, 8 variables, 800/200, regresión logística.</li>
+          <li><b>Datos</b> en Python (pandas, scikit-learn): limpieza, corrección de etiquetas, 8 variables, 800/200.</li>
           <li><b>Red neuronal desde cero</b> en JavaScript: propagación, retropropagación, mini-lotes de 32, semilla fija.</li>
           <li><b>Épocas por validación cruzada</b> (5 pliegues, solo entrenamiento): 24.</li>
           <li><b>Umbrales por costos</b> con una capacidad de revisión del 20 %, elegidos con el entrenamiento.</li>
@@ -112,8 +115,8 @@ export function montarCierre(contenedor) {
       <section>
         <h3>Cómo se verifica</h3>
         <ul class="pie-lista">
-          <li><b>21 pruebas automáticas</b> de la red: gradiente analítico = numérico (error 5,6 × 10⁻⁸), XOR, métricas.</li>
-          <li><b>62 cifras</b> recalculadas en Python por otro camino, sin usar el código JavaScript: 62 de 62 coinciden.</li>
+          <li><b>20 pruebas automáticas</b> de la red: gradiente analítico = numérico (error 5,6 × 10⁻⁸), XOR, métricas.</li>
+          <li><b>57 cifras</b> recalculadas en Python por otro camino, sin usar el código JavaScript: 57 de 57 coinciden.</li>
           <li>Comandos: <code>npm test</code> · <code>npm run verificar</code></li>
         </ul>
       </section>

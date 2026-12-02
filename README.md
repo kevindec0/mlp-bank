@@ -9,7 +9,7 @@ Proyecto de **Inteligencia de Negocios** · Institución Universitaria del Putum
 
 **Resultado principal:** en 200 clientes de prueba, el costo de los errores baja de **300** (aprobar a todos) a
 **76,6** con la red y la política con revisión, y la mora entre los aprobados baja del 30 % al **7 %**.
-**Resultado honesto:** la regresión logística ordena casi igual de bien (AUC 0,801 frente a 0,808 de la red).
+**La red ordena bien a los clientes:** AUC 0,808 en prueba (con pesos al azar, 0,705).
 
 ---
 
@@ -33,9 +33,9 @@ npm run build:unico
 
 El proyecto está en GitHub para que el equipo lo revise, lo pruebe y lo estudie.
 
-- **Página publicada:** `https://USUARIO.github.io/mlp-bank/` (reemplazar `USUARIO` por la cuenta de GitHub).
-  Abre en el celular o en cualquier PC. El archivo único se descarga en `https://USUARIO.github.io/mlp-bank/NeuroCredito.html`.
-- **Se actualiza sola:** cada vez que se sube un cambio a la rama `main`, GitHub corre las 21 pruebas y, si pasan,
+- **Página publicada:** `https://kevindec0.github.io/mlp-bank/`.
+  Abre en el celular o en cualquier PC. El archivo único se descarga en `https://kevindec0.github.io/mlp-bank/NeuroCredito.html`.
+- **Se actualiza sola:** cada vez que se sube un cambio a la rama `main`, GitHub corre las 20 pruebas y, si pasan,
   vuelve a publicar la página (flujo en [.github/workflows/publicar.yml](.github/workflows/publicar.yml)). El avance
   se ve en la pestaña **Actions** del repositorio.
 
@@ -46,7 +46,7 @@ El proyecto está en GitHub para que el equipo lo revise, lo pruebe y lo estudie
 2. En la carpeta del proyecto, conectar y subir:
 
    ```powershell
-   git remote add origin https://github.com/USUARIO/mlp-bank.git
+   git remote add origin https://github.com/kevindec0/mlp-bank.git
    ```
 
    ```powershell
@@ -71,7 +71,7 @@ El proyecto está en GitHub para que el equipo lo revise, lo pruebe y lo estudie
 - **Trabajar en su computador:** instalar Node.js y Git, y luego:
 
   ```powershell
-  git clone https://github.com/USUARIO/mlp-bank.git
+  git clone https://github.com/kevindec0/mlp-bank.git
   ```
 
   Después seguir la [instalación paso a paso](#instalación-paso-a-paso-para-desarrollar-o-modificar).
@@ -135,8 +135,8 @@ Abrir el notebook de datos (el dataset ya está copiado en `datos_crudos/`, no n
 | Comando | Qué hace |
 |---|---|
 | `npm run dev` | Abre la aplicación en <http://localhost:5173> |
-| `npm test` | 21 pruebas automáticas de la red (XOR, gradiente analítico = numérico, métricas, política) |
-| `npm run verificar` | Recalcula en Python, por otro camino, las **62 cifras** de la exposición (necesita `.venv`) |
+| `npm test` | 20 pruebas automáticas de la red (XOR, gradiente analítico = numérico, métricas, política) |
+| `npm run verificar` | Recalcula en Python, por otro camino, las **57 cifras** de la exposición (necesita `.venv`) |
 | `npm run build` | Versión compilada en `dist/` (`index.html` + carpeta `assets/`; se sirve con `npm run preview`) |
 | `npm run build:unico` | Lo mismo y además **`dist/NeuroCredito.html`**, un solo archivo que se abre con doble clic |
 | `npm run preentrenar` | Vuelve a entrenar el modelo de respaldo (épocas elegidas con validación cruzada: 24; semilla 42) y lo guarda en `src/datos/` |
@@ -157,9 +157,8 @@ en cada capítulo. El botón **A+** agranda todo para el proyector.
 | 03 | La red aprende | Laboratorio: la red 8 → 6 → 4 → 1 (87 parámetros) entrena en vivo; pérdida, exactitud, separación |
 | 04 | Un cliente | Simulador: un cliente recorre la red capa por capa hasta su probabilidad y su decisión |
 | 05 | Decisión | Política aprobar / revisar / rechazar, indicadores de negocio, matriz, métricas y costo |
-| 06 | Comparación | Red vs. regresión logística: curva ROC y tabla |
-| 07 | Equidad | Auditoría por edad con la regla de los 4/5 |
-| 08 | Conclusiones | Costo de cada forma de decidir y cinco ideas para llevarse |
+| 06 | Equidad | Auditoría por edad con la regla de los 4/5 |
+| 07 | Conclusiones | Costo de cada forma de decidir y cinco ideas para llevarse |
 
 **Para la exposición:** [GUION_EXPOSICION.md](GUION_EXPOSICION.md) (explicación detallada, reparto por capítulos,
 guion, cifras verificadas, riesgos, preguntas difíciles y lista para el día).
@@ -202,8 +201,8 @@ src/pagina.js     menú que sigue el scroll, barra de progreso y aparición suav
 src/fondo.js      fondo animado con los 1.000 clientes
 src/estado.js     estado compartido y avisos entre capítulos
 src/tema.js       colores (paleta validada para daltonismo) y formatos numéricos
-src/nn/           red neuronal, métricas, preprocesamiento, regresión y política (sin librerías)
-src/graficas/     gráficas con D3 (red, curvas, separación, medidor, política, matriz, costo, ROC, …)
+src/nn/           red neuronal, métricas, preprocesamiento y política (sin librerías)
+src/graficas/     gráficas con D3 (red, curvas, separación, medidor, política, matriz, costo, …)
 src/modulos/      capítulos (inicio, datos, laboratorio, simulador, decisión, cierre)
 src/estilos/      CSS (tema oscuro; pagina.css es la maquetación)
 src/datos/        JSON que usa la web (los generan el notebook y el pre-entrenamiento)
